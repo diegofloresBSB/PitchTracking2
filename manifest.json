@@ -1,0 +1,25 @@
+{
+  "name": "Pitch Chart",
+  "short_name": "Pitch Chart",
+  "description": "Live pitch charting and opponent tendency tool.",
+  "start_url": "/PitchTracking2/",
+  "scope": "/PitchTracking2/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B1410",
+  "theme_color": "#0B1410",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

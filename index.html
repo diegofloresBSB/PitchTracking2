@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0B1410" />
+<link rel="manifest" href="manifest.json" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -283,7 +284,7 @@ var PITCH_TYPES=[
 var TYPE_MAP={};PITCH_TYPES.forEach(function(t){TYPE_MAP[t.code]=t;});
 function colorOf(c){return TYPE_MAP[c]?TYPE_MAP[c].color:"var(--sage)";}
 
-var RESULTS=[{code:"B",label:"Ball"},{code:"CS",label:"Called strike"},{code:"SS",label:"Swing &amp; miss"},
+var RESULTS=[{code:"B",label:"Ball"},{code:"CS",label:"Called strike"},{code:"SS",label:"Swing & miss"},
  {code:"F",label:"Foul"},{code:"IP",label:"In play"},{code:"HBP",label:"HBP"}];
 var RES_LABEL={};RESULTS.forEach(function(r){RES_LABEL[r.code]=r.label;});
 var OUTCOMES=[{code:"OUT",label:"Out"},{code:"1B",label:"Single"},{code:"2B",label:"Double"},
@@ -308,6 +309,7 @@ function isSwing(r){return r==="SS"||r==="F"||r==="IP";}
 function isStrikeRes(r){return r==="CS"||r==="SS"||r==="F";}
 function pc(a,b){return b?Math.round(a/b*100):0;}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];});}
+function localDateISO(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function clone(o){return JSON.parse(JSON.stringify(o));}
 
 /* ================= state ================= */
@@ -316,7 +318,7 @@ var S={
  live:{inning:1,outs:0,balls:0,strikes:0,seq:1,hand:"R",r1:false,r2:false,r3:false,abId:1,bIdx:0,pIdx:0},
  sel:{type:null,zone:null}, pendingIP:null, activeTells:[], history:[], velo:"",
  f:{scope:"game",hand:"all",run:"all",pitcher:"all"},
- form:{opponent:"",pitcher:"",hand:"R",catcher:"",date:new Date().toISOString().slice(0,10)},
+ form:{opponent:"",pitcher:"",hand:"R",catcher:"",date:localDateISO()},
  newBat:{name:"",hand:"R"}, newTell:"",
  subOpen:false, sub:{name:"",hand:"R"},
  armOpen:false, newP:{name:"",hand:"R"}
@@ -710,7 +712,7 @@ function createGame(){
  S.live={inning:1,outs:0,balls:0,strikes:0,seq:1,hand:"R",r1:false,r2:false,r3:false,abId:1,bIdx:0,pIdx:0};
  S.history=[];S.sel={type:null,zone:null};S.pendingIP=null;S.activeTells=[];
  S.f.pitcher="all";S.subOpen=false;S.armOpen=false;
- S.form={opponent:"",pitcher:"",hand:"R",catcher:"",date:new Date().toISOString().slice(0,10)};
+ S.form={opponent:"",pitcher:"",hand:"R",catcher:"",date:localDateISO()};
  save();flash("Game started — add your lineup below");}
 
 function restoreLive(g){
@@ -844,7 +846,7 @@ function exportCsv(){
 function exportBackup(){
  var blob=new Blob([JSON.stringify({games:S.games},null,1)],{type:"application/json"});
  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
- a.download="pitchchart_backup_"+new Date().toISOString().slice(0,10)+".json";
+ a.download="pitchchart_backup_"+localDateISO()+".json";
  document.body.appendChild(a);a.click();document.body.removeChild(a);}
 
 function importBackup(file){
@@ -1015,7 +1017,7 @@ function viewChart(){
   h+='<div class="panel"><h3 class="ptitle">3 &middot; Result — saves the pitch</h3><p class="hint">'+
    (ready?'Ready: <b>'+TYPE_MAP[S.sel.type].label+'</b> on <b>'+L.balls+'&ndash;'+L.strikes+'</b>'+(b?' to <b>'+esc(b.name)+'</b>':'')+'. Tap the result.'
      :'Pick a <b>pitch type</b>, then tap <b>where it finished</b>.')+'</p><div class="resgrid">'+
-   RESULTS.map(function(x){return '<button class="rbtn'+(ready?" armed":"")+'"'+(ready?"":" disabled")+' data-a="res" data-v="'+x.code+'">'+x.label+'</button>';}).join("")+'</div>';
+   RESULTS.map(function(x){return '<button class="rbtn'+(ready?" armed":"")+'"'+(ready?"":" disabled")+' data-a="res" data-v="'+x.code+'">'+esc(x.label)+'</button>';}).join("")+'</div>';
   if(tipsOn()&&tells().length){
    h+='<div class="tellbank"><span class="tblab">Tips seen</span>'+tells().map(function(t){
     return '<button class="chip sm'+(S.activeTells.indexOf(t.id)>=0?" on":"")+'" data-a="tell" data-v="'+t.id+'">'+esc(t.label)+'</button>';}).join("")+'</div>';}
@@ -1029,7 +1031,7 @@ function viewChart(){
    '<span style="font-weight:600;min-width:24px">'+p.type+'</span>'+
    '<span class="cnt">'+p.balls+'&ndash;'+p.strikes+'</span>'+
    (p.batter?'<span class="who2">'+esc(p.batter)+'</span>':'')+
-   '<span class="res">'+(p.outcome?p.outcome+(p.contact?" &middot; "+p.contact:""):RES_LABEL[p.result])+'</span></div>';}).join("")+'</div>';
+   '<span class="res">'+(p.outcome?p.outcome+(p.contact?" &middot; "+p.contact:""):esc(RES_LABEL[p.result]))+'</span></div>';}).join("")+'</div>';
  h+='</div></div></div>';
  return h;}
 
@@ -1351,10 +1353,10 @@ function render(){
   [["chart","Chart"],["tend","Pitcher"],["hit","Our hitters"],["setup","Games"]].map(function(t){
    return '<button class="tab'+(S.tab===t[0]?" on":"")+'" data-a="tab" data-v="'+t[0]+'">'+t[1]+'</button>';}).join("")+
   '<button class="tab themed" data-a="theme" aria-label="Switch to '+(theme()==="light"?"dark":"light")+' theme" title="Switch to '+(theme()==="light"?"dark":"light")+' theme">'+
-   (theme()==="light"?"&#9789;":"&#9788;")+'</button></div></div>';
+   (theme()==="light"?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>')+'</button></div></div>';
 
  if(S.tab==="setup")h+=viewSetup();
- else if(!g)h+='<div class="empty">No game loaded yet.<br>Open the Games tab to start one.</div>';
+ else if(!g)h+='<div class="empty">No game loaded yet.<br><button class="tab on" data-a="tab" data-v="setup" style="margin-top:12px;">Open Games tab to start one</button></div>';
  else if(S.tab==="chart")h+=viewChart();
  else if(S.tab==="hit")h+=viewHitters();
  else h+=viewPitcher();
