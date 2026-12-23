@@ -2,7 +2,7 @@
    Pre-caches the app shell, manifest, and icons; caches Google Fonts on first load.
    Bump CACHE_NAME whenever you deploy updates to index.html. */
 
-const CACHE_NAME = "pitchchart-v2";
+const CACHE_NAME = "pitchchart-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
